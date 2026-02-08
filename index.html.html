@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXO 3D | Ventas + Sorteo</title>
+
+<style>
+:root{
+    --neon:#7CFFB2;
+    --aqua:#00ffcc;
+    --dark:#05080a;
+    --panel:#0f1518;
+    --text:#e6fef2;
+    --red:#ff4d4d;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif;}
+body{background:#000;color:var(--text);overflow-x:hidden}
+
+/* ================= NAVEGACIÓN ================= */
+.screen{display:none;min-height:100vh;padding:20px}
+.screen.active{display:block}
+
+.nav-arrow{
+    position:fixed;top:50%;transform:translateY(-50%);
+    font-size:3rem;color:var(--neon);cursor:pointer;
+    z-index:9999;opacity:.6;user-select:none
+}
+.nav-arrow:hover{opacity:1}
+.nav-arrow.left{left:15px}
+.nav-arrow.right{right:15px}
+
+/* ================= CONTENEDOR ================= */
+.container{
+    max-width:1300px;margin:auto;
+    background:rgba(15,21,24,.95);
+    border-radius:18px;
+    border:1px solid rgba(124,255,178,.25);
+    box-shadow:0 0 40px rgba(124,255,178,.2);
+}
+
+/* ================= HEADER ================= */
+header{text-align:center;padding:25px;border-bottom:1px solid rgba(124,255,178,.2)}
+.logo-main{
+    font-size:3rem;font-weight:900;color:var(--neon);
+    text-shadow:0 0 30px rgba(124,255,178,.9);
+    animation:glow 1.5s infinite alternate
+}
+.logo-top{opacity:.6;letter-spacing:3px}
+.logo-location{opacity:.6;font-size:.9rem}
+
+/* ================= GLOW ================= */
+@keyframes glow{
+    from{ text-shadow:0 0 15px rgba(124,255,178,.4),0 0 30px rgba(124,255,178,.6)}
+    to{ text-shadow:0 0 25px rgba(124,255,178,.8),0 0 50px rgba(124,255,178,1)}
+}
+
+/* ================= TITULOS ================= */
+.section-title{
+    color:var(--neon);font-size:2rem;font-weight:800;
+    border-bottom:2px solid rgba(124,255,178,.35);
+    padding-bottom:6px;margin:20px 0 15px;
+    animation:glow 1.5s infinite alternate
+}
+
+/* ================= VENTAS ================= */
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.form input{padding:10px;background:#000;color:#fff;border:1px solid var(--neon)}
+.form button{grid-column:1/-1;background:var(--neon);border:none;padding:12px;font-weight:800;cursor:pointer}
+
+.table{background:#000;border-radius:14px;border:1px solid rgba(124,255,178,.35)}
+.row{
+    display:grid;
+    grid-template-columns:110px 110px 1fr 1fr 80px 100px 120px 60px;
+    padding:8px;border-bottom:1px solid rgba(124,255,178,.15)
+}
+.row.header{font-weight:800;color:var(--neon);background:#05080a}
+.cell input{width:100%;background:#000;border:1px solid rgba(124,255,178,.3);color:#fff;padding:4px}
+
+.estado-select{background:#000;font-weight:800}
+.estado-pendiente{color:var(--red);border:2px solid var(--red)}
+.estado-entregado{color:var(--neon);border:2px solid var(--neon)}
+.delete{cursor:pointer;color:#ff6b6b;font-weight:900;text-align:center}
+
+.totales{display:flex;justify-content:space-between;padding:20px;font-size:1.4rem;font-weight:900;color:var(--neon)}
+
+/* ================= SORTEO ================= */
+.content{display:flex;flex-wrap:wrap}
+section{flex:1;min-width:300px;padding:20px}
+
+.input-group{display:flex;margin-bottom:10px}
+.input-group input{flex:1;padding:12px;background:#000;color:#fff;border:1px solid var(--neon)}
+.action-btn{background:var(--neon);border:none;padding:12px 22px;font-weight:700;cursor:pointer}
+
+ul{list-style:none;background:#000;border-radius:10px;max-height:250px;overflow:auto}
+li{padding:10px;border-bottom:1px solid rgba(124,255,178,.1);display:flex;justify-content:space-between}
+
+.draw-area{background:#000;border-radius:12px;padding:25px;text-align:center;border:1px solid rgba(124,255,178,.3)}
+
+#roulette{
+    color:var(--neon);
+    font-size:2rem;
+    font-weight:800;
+    animation:glow 1.5s infinite alternate;
+    margin-bottom:15px
+}
+
+/* ================= TV + CONFETI ================= */
+body.tv{overflow:hidden}
+body.tv .container{display:none}
+
+.tv-winner{
+    position:fixed;inset:0;background:rgba(0,0,0,.9);
+    display:flex;justify-content:center;align-items:center;
+    z-index:5000
+}
+
+.winner-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+
+.winner-name{
+    font-size:3.5rem;
+    font-weight:900;
+    color:var(--neon);
+    margin-top:20px;
+    animation:glow 1.5s infinite alternate;
+    text-shadow:0 0 30px rgba(124,255,178,.9);
+}
+
+.branding{
+    font-size:4rem;
+    font-weight:900;
+    color:var(--neon);
+    animation:glow 1.5s infinite alternate
+}
+
+.confetti{
+    position:fixed;width:10px;height:14px;top:-20px;
+    animation:fall linear forwards
+}
+@keyframes fall{
+    to{transform:translateY(110vh) translateX(var(--x)) rotate(720deg);opacity:0}
+}
+
+/* ================= CALCULADORA ================= */
+.calc-grid{display:flex;flex-wrap:wrap}
+.calc-grid section{flex:1;min-width:300px;padding:20px}
+.calc-row{display:flex;justify-content:space-between;margin-bottom:10px;gap:10px}
+.calc-row input{width:120px;padding:8px;background:#000;color:#fff;border:1px solid var(--neon)}
+.calc-results{background:#000;border-radius:14px;padding:20px;border:1px solid rgba(124,255,178,.35)}
+.calc-results p{display:flex;justify-content:space-between;border-bottom:1px solid rgba(124,255,178,.15);padding:6px 0}
+.calc-total{font-size:1.5rem;font-weight:900;color:var(--neon)}
+</style>
+</head>
+
+<body>
+
+<div class="nav-arrow left" onclick="prevScreen()">❮</div>
+<div class="nav-arrow right" onclick="nextScreen()">❯</div>
+
+<!-- ================= PANTALLA VENTAS ================= -->
+<div class="screen active">
+<div class="container">
+<header><div class="logo-main">NEXO 3D · VENTAS</div></header>
+
+<div class="section-title">Nueva Venta</div>
+<div class="form">
+<input id="pieza" placeholder="Pieza">
+<input id="cliente" placeholder="Cliente">
+<input id="cantidad" type="number" value="1">
+<input id="monto" type="number" placeholder="Monto TOTAL $">
+<input id="entrega" type="date">
+<button onclick="agregarVenta()">AGREGAR VENTA</button>
+</div>
+
+<div class="section-title">Ventas Registradas</div>
+<div class="table" id="tabla"></div>
+
+<div class="totales">
+<div id="totalRecaudado"></div>
+<div id="totalVentas"></div>
+</div>
+</div>
+</div>
+
+<!-- ================= PANTALLA SORTEO ================= -->
+<div class="screen">
+<div class="container">
+<header>
+<div class="logo-top">IMPRESIONES 3D</div>
+<div class="logo-main">NEXO 3D</div>
+<div class="logo-location">La Rioja, Argentina</div>
+</header>
+
+<div class="content">
+<section>
+<div class="section-title">Participantes</div>
+<div class="input-group">
+<input id="nameInput" placeholder="Nombre">
+<button class="action-btn" onclick="add()">Agregar</button>
+</div>
+<ul id="list"></ul>
+<button class="action-btn" onclick="clearAll()">Vaciar</button>
+</section>
+
+<section>
+<div class="section-title">Sorteo</div>
+<div class="draw-area">
+<div id="roulette">Agregá participantes</div>
+<button class="action-btn" onclick="startDraw()">Sortear</button>
+<button class="action-btn" onclick="resetDraw()">Reiniciar</button>
+</div>
+</section>
+</div>
+</div>
+</div>
+
+<!-- ================= PANTALLA CALCULADORA ================= -->
+<div class="screen">
+<div class="container">
+<header>
+<div class="logo-top">CALCULADORA DE COSTOS</div>
+<div class="logo-main">NEXO 3D</div>
+<div class="logo-location">Offline</div>
+</header>
+
+<div class="calc-grid">
+<section>
+<div class="section-title">Gastos Fijos</div>
+<div class="calc-row"><label>Precio KG</label><input id="c_kg" value="15000"></div>
+<div class="calc-row"><label>Precio Kwh</label><input id="c_kwh" value="140"></div>
+<div class="calc-row"><label>Consumo W</label><input id="c_w" value="120"></div>
+<div class="calc-row"><label>Desgaste hs</label><input id="c_dh" value="4320"></div>
+<div class="calc-row"><label>Repuestos</label><input id="c_rep" value="150000"></div>
+<div class="calc-row"><label>Margen %</label><input id="c_err" value="30"></div>
+</section>
+
+<section>
+<div class="section-title">Pieza</div>
+<div class="calc-row"><label>Horas</label><input id="c_h" value="0"></div>
+<div class="calc-row"><label>Minutos</label><input id="c_m" value="0"></div>
+<div class="calc-row"><label>Gramos</label><input id="c_g" value="95"></div>
+<div class="calc-row"><label>Insumos</label><input id="c_i" value="0"></div>
+<div class="calc-row"><label>Ganancia x</label><input id="c_gain" value="5"></div>
+</section>
+</div>
+
+<section style="padding:20px">
+<div class="section-title">Resultado</div>
+<div class="calc-results" id="c_out"></div>
+</section>
+</div>
+</div>
+
+<!-- ================= SONIDOS ================= -->
+<audio id="soundSpin" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+<audio id="soundWin" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+
+<!-- ================= JS SORTEO ================= -->
+<script>
+let participants = JSON.parse(localStorage.getItem("participants")) || [];
+const list = document.getElementById("list");
+const roulette = document.getElementById("roulette");
+const soundSpin = document.getElementById("soundSpin");
+const soundWin = document.getElementById("soundWin");
+let tvActive=false;
+
+function renderList(){
+    list.innerHTML="";
+    participants.forEach((p,i)=>{
+        list.innerHTML+=`<li>${p}<span onclick="remove(${i})" style="color:red;cursor:pointer">✖</span></li>`;
+    });
+    localStorage.setItem("participants",JSON.stringify(participants));
+}
+
+function add(){
+    if(nameInput.value.trim()){
+        participants.push(nameInput.value.trim());
+        nameInput.value="";
+        renderList();
+    }
+}
+
+nameInput.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){
+        e.preventDefault();
+        add();
+    }
+});
+
+function remove(i){participants.splice(i,1);renderList();}
+function clearAll(){if(confirm("¿Vaciar todos?")){participants=[];renderList();}}
+
+function startDraw(){
+    if(participants.length<2)return;
+    soundSpin.currentTime=0;
+    soundSpin.play();
+
+    let i=0;
+    const spin=setInterval(()=>{
+        roulette.textContent=participants[i++%participants.length];
+    },30);
+
+    setTimeout(()=>{
+        clearInterval(spin);
+        soundSpin.pause();
+        soundWin.currentTime=0;
+        soundWin.play();
+        showWinner(participants[Math.floor(Math.random()*participants.length)]);
+    },10000);
+}
+
+function resetDraw(){roulette.textContent="Agregá participantes";}
+
+function showWinner(name){
+    tvActive=true;
+    document.body.classList.add("tv");
+    const tv=document.createElement("div");
+    tv.className="tv-winner";
+    tv.innerHTML=`
+        <div class="winner-box">
+            <div class="branding">NEXO 3D</div>
+            <div class="winner-name">${name}</div>
+        </div>`;
+    document.body.appendChild(tv);
+    confetti();
+}
+
+function confetti(){
+    for(let i=0;i<200;i++){
+        const c=document.createElement("div");
+        c.className="confetti";
+        c.style.left=Math.random()*100+"%";
+        c.style.setProperty("--x",(Math.random()*300-150)+"px");
+        c.style.animationDuration=(Math.random()*2+3)+"s";
+        c.style.background=["#7CFFB2","#fff","#00ffcc"][Math.floor(Math.random()*3)];
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),6000);
+    }
+}
+
+document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && tvActive){
+        tvActive=false;
+        document.body.classList.remove("tv");
+        document.querySelector(".tv-winner")?.remove();
+    }
+});
+
+renderList();
+</script>
+
+<!-- ================= JS VENTAS ================= -->
+<script>
+let ventas = JSON.parse(localStorage.getItem("ventasNexo3D")) || [];
+const tabla = document.getElementById("tabla");
+const totalRecaudadoDiv = document.getElementById("totalRecaudado");
+const totalVentasDiv = document.getElementById("totalVentas");
+
+function fechaActual(){return new Date().toLocaleDateString("es-AR");}
+function guardar(){localStorage.setItem("ventasNexo3D",JSON.stringify(ventas));}
+
+function render(){
+    tabla.innerHTML=`
+    <div class="row header">
+        <div>Cargado</div><div>Entrega</div><div>Pieza</div><div>Cliente</div>
+        <div>Cant.</div><div>Monto</div><div>Estado</div><div></div>
+    </div>`;
+    let tv=0,tr=0;
+    ventas.forEach((v,i)=>{
+        tv+=v.monto;
+        if(v.estado==="Entregado")tr+=v.monto;
+        tabla.innerHTML+=`
+        <div class="row">
+            <div class="cell"><input value="${v.fecha}" onchange="editar(${i},'fecha',this.value)"></div>
+            <div class="cell"><input type="date" value="${v.entrega||''}" onchange="editar(${i},'entrega',this.value)"></div>
+            <div class="cell"><input value="${v.pieza}" onchange="editar(${i},'pieza',this.value)"></div>
+            <div class="cell"><input value="${v.cliente}" onchange="editar(${i},'cliente',this.value)"></div>
+            <div class="cell"><input type="number" value="${v.cantidad}" onchange="editar(${i},'cantidad',this.value)"></div>
+            <div class="cell"><input type="number" value="${v.monto}" onchange="editar(${i},'monto',this.value)"></div>
+            <div>
+                <select class="estado-select ${v.estado==='Pendiente'?'estado-pendiente':'estado-entregado'}"
+                onchange="editar(${i},'estado',this.value)">
+                    <option ${v.estado==="Pendiente"?'selected':''}>Pendiente</option>
+                    <option ${v.estado==="Entregado"?'selected':''}>Entregado</option>
+                </select>
+            </div>
+            <div class="delete" onclick="borrar(${i})">✖</div>
+        </div>`;
+    });
+    totalVentasDiv.textContent="TOTAL VENTAS: $ "+tv.toFixed(2);
+    totalRecaudadoDiv.textContent="TOTAL RECAUDADO: $ "+tr.toFixed(2);
+}
+function agregarVenta(){
+    if(!pieza.value||!monto.value)return;
+    ventas.push({
+        fecha:fechaActual(),
+        entrega:entrega.value,
+        pieza:pieza.value,
+        cliente:cliente.value||"-",
+        cantidad:Number(cantidad.value)||1,
+        monto:Number(monto.value)||0,
+        estado:"Pendiente"
+    });
+    pieza.value=cliente.value=monto.value="";
+    cantidad.value=1;entrega.value="";
+    guardar();render();
+}
+function editar(i,c,v){ventas[i][c]=(c==="cantidad"||c==="monto")?Number(v):v;guardar();render();}
+function borrar(i){if(confirm("¿Eliminar este pedido?")){ventas.splice(i,1);guardar();render();}}
+render();
+</script>
+
+<!-- ================= JS CALCULADORA ================= -->
+<script>
+function calc3D(){
+    let kg=+c_kg.value, kwh=+c_kwh.value, w=+c_w.value;
+    let dh=+c_dh.value, rep=+c_rep.value, err=+c_err.value;
+    let h=+c_h.value+(+c_m.value/60), g=+c_g.value;
+    let ins=+c_i.value, gain=+c_gain.value;
+
+    let mat=(g/1000)*kg;
+    let luz=((w*h)/1000)*kwh;
+    let maq=(rep/dh)*h;
+    let marg=(mat+luz+maq)*(err/100);
+    let total=(mat+luz+maq+marg+ins)*gain;
+
+    c_out.innerHTML=`
+        <p><span>Material</span><span>$ ${mat.toFixed(2)}</span></p>
+        <p><span>Luz</span><span>$ ${luz.toFixed(2)}</span></p>
+        <p><span>Desgaste</span><span>$ ${maq.toFixed(2)}</span></p>
+        <p><span>Margen</span><span>$ ${marg.toFixed(2)}</span></p>
+        <p><span>Insumos</span><span>$ ${ins.toFixed(2)}</span></p>
+        <p class="calc-total"><span>TOTAL</span><span>$ ${total.toFixed(2)}</span></p>`;
+}
+document.querySelectorAll(".calc-row input").forEach(i=>i.addEventListener("input",calc3D));
+calc3D();
+</script>
+
+<!-- ================= JS NAVEGACIÓN ================= -->
+<script>
+let currentScreen=0;
+const screens=document.querySelectorAll(".screen");
+function showScreen(i){
+    if(document.body.classList.contains("tv")) return;
+    screens.forEach(s=>s.classList.remove("active"));
+    screens[i].classList.add("active");
+}
+function nextScreen(){currentScreen=(currentScreen+1)%screens.length;showScreen(currentScreen)}
+function prevScreen(){currentScreen=(currentScreen-1+screens.length)%screens.length;showScreen(currentScreen)}
+</script>
+
+</body>
+</html>
